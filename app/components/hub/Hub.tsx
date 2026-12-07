@@ -113,15 +113,21 @@ function HubShell({ access }: { access: HubAccess }) {
     setWelcome(true)
     window.history.replaceState({}, '', window.location.pathname)
   }, [])
-  // Light by default, remembered per browser.
+  // Light by default. Real hubs remember the choice in one shared key.
+  // The public demo does not use that key: "See demo" on the marketing site
+  // opens /demo in this same browser, and a dark preference from someone's
+  // own hub would otherwise land them in a dark demo. The demo remembers
+  // its own choice, and with nothing saved it stays light. Other hubs,
+  // including the demo's example client, keep the shared key.
+  const themeKey = config.slug === 'demo' ? 'bp_demo_theme' : 'bp_theme'
   const [dark, setDark] = useState(false)
   useEffect(() => {
-    const saved = localStorage.getItem('bp_theme')
+    const saved = localStorage.getItem(themeKey)
     if (saved) setDark(saved === 'dark')
-  }, [])
+  }, [themeKey])
   function toggleTheme() {
     setDark(d => {
-      localStorage.setItem('bp_theme', d ? 'light' : 'dark')
+      localStorage.setItem(themeKey, d ? 'light' : 'dark')
       return !d
     })
   }
